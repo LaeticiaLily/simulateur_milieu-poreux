@@ -55,9 +55,3 @@ ROMEO supercomputer of the University of Reims Champagne-Ardenne.
 - Doxygen for the API documentation.
 - Python (NumPy, Matplotlib) for post-processing and figures.
 - Bash for build, test and benchmark campaigns.
-
-## Status
-
-The project is at its start: the model and the numerical method are
-defined, and the source code is not written yet. Build, test and usage
-instructions will be added together with the first sources.
