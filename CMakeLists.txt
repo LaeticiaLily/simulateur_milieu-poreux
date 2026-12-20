@@ -13,6 +13,8 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
+option(POROUS_BUILD_TESTS "Build the unit tests" ON)
+
 # Strict warnings shared by every target of the project.
 add_library(porous_warnings INTERFACE)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -25,3 +27,7 @@ add_library(porous
 target_include_directories(porous PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(porous PRIVATE porous_warnings)
 
+if(POROUS_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
