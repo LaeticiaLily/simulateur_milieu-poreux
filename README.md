@@ -55,3 +55,22 @@ ROMEO supercomputer of the University of Reims Champagne-Ardenne.
 - Doxygen for the API documentation.
 - Python (NumPy, Matplotlib) for post-processing and figures.
 - Bash for build, test and benchmark campaigns.
+
+## Repository layout
+
+```
+include/porous/   Public C++ headers
+src/              C++ sources of the porous library
+tests/            GoogleTest unit tests, run through CTest
+```
+
+## Build and test
+
+Requirements: a C++17 compiler and CMake 3.20 or newer. GoogleTest is used
+when installed, and downloaded automatically otherwise.
+
+```
+cmake -S . -B build
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+```
