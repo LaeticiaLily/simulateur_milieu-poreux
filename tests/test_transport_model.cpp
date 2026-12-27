@@ -54,4 +54,26 @@ TEST(TransportModelTest, DispersionDoesNotDependOnFlowDirectionSign) {
     EXPECT_DOUBLE_EQ(b.vx, -1.5e-7);
 }
 
+TEST(TransportModelTest, RejectsNonPhysicalParameters) {
+    porous::TransportParameters params = sand_parameters();
+    params.molecular_diffusion = -1.0e-9;
+    EXPECT_THROW(porous::compute_coefficients(params), std::invalid_argument);
+
+    params = sand_parameters();
+    params.tortuosity_factor = 0.0;
+    EXPECT_THROW(porous::compute_coefficients(params), std::invalid_argument);
+
+    params = sand_parameters();
+    params.tortuosity_factor = 1.5;
+    EXPECT_THROW(porous::compute_coefficients(params), std::invalid_argument);
+
+    params = sand_parameters();
+    params.longitudinal_dispersivity = -1.0e-3;
+    EXPECT_THROW(porous::compute_coefficients(params), std::invalid_argument);
+
+    params = sand_parameters();
+    params.transverse_dispersivity = -1.0e-4;
+    EXPECT_THROW(porous::compute_coefficients(params), std::invalid_argument);
+}
+
 }  // namespace
