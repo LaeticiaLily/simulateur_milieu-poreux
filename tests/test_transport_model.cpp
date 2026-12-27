@@ -42,4 +42,16 @@ TEST(TransportModelTest, FlowAlongYSwapsDispersionAxes) {
     EXPECT_DOUBLE_EQ(c.dyy, 7.0e-10 + 5.0e-3 * 1.5e-7);
 }
 
+TEST(TransportModelTest, DispersionDoesNotDependOnFlowDirectionSign) {
+    porous::TransportParameters forward = sand_parameters();
+    forward.velocity_x = 1.5e-7;
+    porous::TransportParameters backward = sand_parameters();
+    backward.velocity_x = -1.5e-7;
+    const porous::TransportCoefficients f = porous::compute_coefficients(forward);
+    const porous::TransportCoefficients b = porous::compute_coefficients(backward);
+    EXPECT_DOUBLE_EQ(f.dxx, b.dxx);
+    EXPECT_DOUBLE_EQ(f.dyy, b.dyy);
+    EXPECT_DOUBLE_EQ(b.vx, -1.5e-7);
+}
+
 }  // namespace
