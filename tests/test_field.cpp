@@ -20,4 +20,11 @@ TEST(FieldTest, DefaultInitialValueIsZero) {
     EXPECT_DOUBLE_EQ(field.sum(), 0.0);
 }
 
+TEST(FieldTest, WrittenValueIsReadBack) {
+    porous::Field field(porous::Grid(4, 3, 1.0, 1.0));
+    field(2, 1) = 7.0;
+    EXPECT_DOUBLE_EQ(field(2, 1), 7.0);
+    EXPECT_DOUBLE_EQ(field(1, 2), 0.0);
+}
+
 }  // namespace
