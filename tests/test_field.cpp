@@ -37,4 +37,10 @@ TEST(FieldTest, StorageIsRowMajorWithXFastest) {
     EXPECT_DOUBLE_EQ(field.values()[11], 3.0);  // last cell
 }
 
+TEST(FieldTest, SumAddsAllCells) {
+    porous::Field field(porous::Grid(3, 2, 1.0, 1.0), 1.0);
+    field(0, 0) = 4.0;
+    EXPECT_DOUBLE_EQ(field.sum(), 9.0);
+}
+
 }  // namespace
