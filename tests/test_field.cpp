@@ -27,4 +27,14 @@ TEST(FieldTest, WrittenValueIsReadBack) {
     EXPECT_DOUBLE_EQ(field(1, 2), 0.0);
 }
 
+TEST(FieldTest, StorageIsRowMajorWithXFastest) {
+    porous::Field field(porous::Grid(4, 3, 1.0, 1.0));
+    field(1, 0) = 1.0;
+    field(0, 1) = 2.0;
+    field(3, 2) = 3.0;
+    EXPECT_DOUBLE_EQ(field.values()[1], 1.0);   // next cell along x
+    EXPECT_DOUBLE_EQ(field.values()[4], 2.0);   // one full row further
+    EXPECT_DOUBLE_EQ(field.values()[11], 3.0);  // last cell
+}
+
 }  // namespace
