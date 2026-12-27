@@ -34,4 +34,12 @@ TEST(TransportModelTest, FlowAlongXAddsLongitudinalAndTransverseDispersion) {
     EXPECT_DOUBLE_EQ(c.vy, 0.0);
 }
 
+TEST(TransportModelTest, FlowAlongYSwapsDispersionAxes) {
+    porous::TransportParameters params = sand_parameters();
+    params.velocity_y = 1.5e-7;
+    const porous::TransportCoefficients c = porous::compute_coefficients(params);
+    EXPECT_DOUBLE_EQ(c.dxx, 7.0e-10 + 5.0e-4 * 1.5e-7);
+    EXPECT_DOUBLE_EQ(c.dyy, 7.0e-10 + 5.0e-3 * 1.5e-7);
+}
+
 }  // namespace
