@@ -15,4 +15,9 @@ TEST(FieldTest, MatchesGridShapeAndInitialValue) {
     }
 }
 
+TEST(FieldTest, DefaultInitialValueIsZero) {
+    const porous::Field field(porous::Grid(4, 4, 1.0, 1.0));
+    EXPECT_DOUBLE_EQ(field.sum(), 0.0);
+}
+
 }  // namespace
