@@ -23,7 +23,8 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 add_library(porous
-    src/grid.cpp)
+    src/grid.cpp
+    src/field.cpp)
 target_include_directories(porous PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(porous PRIVATE porous_warnings)
 
