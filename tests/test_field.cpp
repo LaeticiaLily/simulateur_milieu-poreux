@@ -43,4 +43,13 @@ TEST(FieldTest, SumAddsAllCells) {
     EXPECT_DOUBLE_EQ(field.sum(), 9.0);
 }
 
+TEST(FieldTest, SwapExchangesContents) {
+    const porous::Grid grid(2, 2, 1.0, 1.0);
+    porous::Field a(grid, 1.0);
+    porous::Field b(grid, 3.0);
+    a.swap(b);
+    EXPECT_DOUBLE_EQ(a.sum(), 12.0);
+    EXPECT_DOUBLE_EQ(b.sum(), 4.0);
+}
+
 }  // namespace
