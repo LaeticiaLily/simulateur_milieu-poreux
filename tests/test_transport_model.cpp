@@ -76,4 +76,11 @@ TEST(TransportModelTest, RejectsNonPhysicalParameters) {
     EXPECT_THROW(porous::compute_coefficients(params), std::invalid_argument);
 }
 
+TEST(TransportModelTest, RejectsVelocityNotAlignedWithAnAxis) {
+    porous::TransportParameters params = sand_parameters();
+    params.velocity_x = 1.0e-7;
+    params.velocity_y = 1.0e-7;
+    EXPECT_THROW(porous::compute_coefficients(params), std::invalid_argument);
+}
+
 }  // namespace
