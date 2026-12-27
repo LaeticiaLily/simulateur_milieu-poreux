@@ -12,6 +12,7 @@ endif()
 include(GoogleTest)
 
 add_executable(porous_tests
-    test_grid.cpp)
+    test_grid.cpp
+    test_field.cpp)
 target_link_libraries(porous_tests PRIVATE porous porous_warnings GTest::gtest_main)
 gtest_discover_tests(porous_tests)
