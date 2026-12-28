@@ -25,4 +25,10 @@ TEST(StabilityTest, PureDiffusionLimitMatchesHandCalculation) {
     EXPECT_NEAR(dt, 1.0 / 2.8e-3, 1.0e-9);
 }
 
+TEST(StabilityTest, AdvectionDispersionLimitMatchesHandCalculation) {
+    // 1 / (2 * 1.45e-9 / 1e-6 + 2 * 7.75e-10 / 1e-6 + 1.5e-7 / 1e-3) = 217.391304... s
+    const double dt = porous::max_stable_time_step(millimetre_grid, sand_coefficients(1.5e-7));
+    EXPECT_NEAR(dt, 1.0 / 4.6e-3, 1.0e-9);
+}
+
 }  // namespace
