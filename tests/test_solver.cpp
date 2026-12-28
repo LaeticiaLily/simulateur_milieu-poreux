@@ -53,4 +53,19 @@ TEST(SolverTest, MassIsConservedWithImpermeableWalls) {
     EXPECT_NEAR(solver.mass(c), initial, 1.0e-12 * initial);
 }
 
+TEST(SolverTest, CentredPeakSpreadsSymmetrically) {
+    const porous::Grid grid(21, 21, 0.021, 0.021);
+    porous::Solver solver(grid, diffusion);
+    porous::Field c(grid);
+    c(10, 10) = 1.0;
+    for (int n = 0; n < 50; ++n) {
+        solver.step(c, solver.max_stable_time_step());
+    }
+    for (long k = 1; k <= 10; ++k) {
+        EXPECT_NEAR(c(10 - k, 10), c(10 + k, 10), 1.0e-15);
+        EXPECT_NEAR(c(10, 10 - k), c(10, 10 + k), 1.0e-15);
+        EXPECT_NEAR(c(10 + k, 10), c(10, 10 + k), 1.0e-15);  // Dxx = Dyy
+    }
+}
+
 }  // namespace
