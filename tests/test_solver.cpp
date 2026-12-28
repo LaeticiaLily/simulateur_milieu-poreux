@@ -83,4 +83,13 @@ TEST(SolverTest, ConcentrationStaysWithinInitialBounds) {
     }
 }
 
+TEST(SolverTest, RejectsInvalidTimeStep) {
+    const porous::Grid grid(10, 10, 0.01, 0.01);
+    porous::Solver solver(grid, diffusion);
+    porous::Field c(grid);
+    EXPECT_THROW(solver.step(c, 0.0), std::invalid_argument);
+    EXPECT_THROW(solver.step(c, -1.0), std::invalid_argument);
+    EXPECT_THROW(solver.step(c, 1.01 * solver.max_stable_time_step()), std::invalid_argument);
+}
+
 }  // namespace
