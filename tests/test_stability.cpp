@@ -31,4 +31,12 @@ TEST(StabilityTest, AdvectionDispersionLimitMatchesHandCalculation) {
     EXPECT_NEAR(dt, 1.0 / 4.6e-3, 1.0e-9);
 }
 
+TEST(StabilityTest, HalvingCellSizeDividesDiffusiveLimitByFour) {
+    const porous::Grid fine_grid(200, 200, 0.1, 0.1);
+    const porous::TransportCoefficients c = sand_coefficients(0.0);
+    const double coarse = porous::max_stable_time_step(millimetre_grid, c);
+    const double fine = porous::max_stable_time_step(fine_grid, c);
+    EXPECT_NEAR(coarse / fine, 4.0, 1.0e-12);
+}
+
 }  // namespace
