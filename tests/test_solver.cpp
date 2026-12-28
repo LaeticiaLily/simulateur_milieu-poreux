@@ -68,4 +68,19 @@ TEST(SolverTest, CentredPeakSpreadsSymmetrically) {
     }
 }
 
+TEST(SolverTest, ConcentrationStaysWithinInitialBounds) {
+    const porous::Grid grid(30, 30, 0.03, 0.03);
+    porous::Solver solver(grid, diffusion);
+    porous::Field c(grid);
+    for (long i = 5; i < 15; ++i) {
+        c(i, 12) = 2.0;  // a sharp front, the hardest case for oscillations
+    }
+    for (int n = 0; n < 200; ++n) {
+        solver.step(c, solver.max_stable_time_step());
+        const auto [lowest, highest] = std::minmax_element(c.values().begin(), c.values().end());
+        ASSERT_GE(*lowest, 0.0);
+        ASSERT_LE(*highest, 2.0);
+    }
+}
+
 }  // namespace
