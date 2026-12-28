@@ -39,4 +39,9 @@ TEST(StabilityTest, HalvingCellSizeDividesDiffusiveLimitByFour) {
     EXPECT_NEAR(coarse / fine, 4.0, 1.0e-12);
 }
 
+TEST(StabilityTest, NoTransportGivesUnboundedTimeStep) {
+    const porous::TransportCoefficients still{0.0, 0.0, 0.0, 0.0};
+    EXPECT_TRUE(std::isinf(porous::max_stable_time_step(millimetre_grid, still)));
+}
+
 }  // namespace
