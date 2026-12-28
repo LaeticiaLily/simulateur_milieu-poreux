@@ -25,7 +25,8 @@ endif()
 add_library(porous
     src/grid.cpp
     src/field.cpp
-    src/transport_model.cpp)
+    src/transport_model.cpp
+    src/stability.cpp)
 target_include_directories(porous PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(porous PRIVATE porous_warnings)
 
