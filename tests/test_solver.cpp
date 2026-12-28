@@ -23,4 +23,21 @@ TEST(SolverTest, UniformFieldStaysUniform) {
     }
 }
 
+TEST(SolverTest, SingleStepMatchesHandCalculation) {
+    // 3 x 3 cells of 1 mm, unit concentration in the centre cell.
+    const porous::Grid grid(3, 3, 3.0e-3, 3.0e-3);
+    porous::Solver solver(grid, diffusion);
+    porous::Field c(grid);
+    c(1, 1) = 1.0;
+    const double dt = 100.0;
+    solver.step(c, dt);
+    const double k = dt * 7.0e-10 / 1.0e-6;  // exchange with one neighbour: 0.07
+    EXPECT_NEAR(c(1, 1), 1.0 - 4.0 * k, 1.0e-15);
+    EXPECT_NEAR(c(0, 1), k, 1.0e-15);
+    EXPECT_NEAR(c(2, 1), k, 1.0e-15);
+    EXPECT_NEAR(c(1, 0), k, 1.0e-15);
+    EXPECT_NEAR(c(1, 2), k, 1.0e-15);
+    EXPECT_DOUBLE_EQ(c(0, 0), 0.0);  // diagonal cells are not neighbours
+}
+
 }  // namespace
