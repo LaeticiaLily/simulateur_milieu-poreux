@@ -1,0 +1,28 @@
+#include "porous/stability.hpp"
+
+#include <gtest/gtest.h>
+
+#include <cmath>
+
+namespace {
+
+// Sand of the course: tau = 0.7, alpha_L = 5 mm, alpha_T = 0.5 mm, 1 mm cells.
+const porous::Grid millimetre_grid(100, 100, 0.1, 0.1);
+
+porous::TransportCoefficients sand_coefficients(double velocity_x) {
+    porous::TransportParameters params;
+    params.molecular_diffusion = 1.0e-9;
+    params.tortuosity_factor = 0.7;
+    params.longitudinal_dispersivity = 5.0e-3;
+    params.transverse_dispersivity = 5.0e-4;
+    params.velocity_x = velocity_x;
+    return porous::compute_coefficients(params);
+}
+
+TEST(StabilityTest, PureDiffusionLimitMatchesHandCalculation) {
+    // 1 / (4 * 7e-10 / 1e-6) = 357.142857... s
+    const double dt = porous::max_stable_time_step(millimetre_grid, sand_coefficients(0.0));
+    EXPECT_NEAR(dt, 1.0 / 2.8e-3, 1.0e-9);
+}
+
+}  // namespace
