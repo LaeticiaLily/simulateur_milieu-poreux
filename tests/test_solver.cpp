@@ -16,6 +16,17 @@ const porous::TransportCoefficients diffusion{7.0e-10, 7.0e-10, 0.0, 0.0};
 // D_L = 7e-10 + 5e-3 * 1.5e-7 and D_T = 7e-10 + 5e-4 * 1.5e-7.
 const porous::TransportCoefficients flow{1.45e-9, 7.75e-10, 1.5e-7, 0.0};
 
+// Block of unit concentration, centred along y, 20 cells from the inlet.
+porous::Field plume(const porous::Grid& grid) {
+    porous::Field c(grid);
+    for (long j = 8; j < 12; ++j) {
+        for (long i = 20; i < 25; ++i) {
+            c(i, j) = 1.0;
+        }
+    }
+    return c;
+}
+
 TEST(SolverTest, UniformFieldStaysUniform) {
     const porous::Grid grid(10, 8, 0.01, 0.008);
     porous::Solver solver(grid, diffusion);
@@ -123,6 +134,19 @@ TEST(SolverTest, AdvectionStepMatchesHandCalculation) {
             EXPECT_NEAR(c(i, j), on_path ? 0.5 : 0.0, 1.0e-15) << "cell " << i << ", " << j;
         }
     }
+}
+
+TEST(SolverTest, MassIsConservedBeforeThePlumeLeaves) {
+    const porous::Grid grid(60, 20, 0.06, 0.02);
+    porous::Solver solver(grid, flow);
+    porous::Field c = plume(grid);
+    const double initial = solver.mass(c);
+    // The explicit scheme moves solute by at most one cell per step, so
+    // after 30 steps nothing has reached the downstream boundary yet.
+    for (int n = 0; n < 30; ++n) {
+        solver.step(c, solver.max_stable_time_step());
+    }
+    EXPECT_NEAR(solver.mass(c), initial, 1.0e-12 * initial);
 }
 
 }  // namespace
