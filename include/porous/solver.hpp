@@ -21,25 +21,40 @@ namespace porous {
  *   F_{i+\frac12,j} = -D_{xx} \, \frac{C_{i+1,j} - C_{i,j}}{\Delta x} .
  * @f]
  *
- * The domain is closed by impermeable walls: the flux through every boundary
- * face is zero. Since the flux leaving a cell enters its neighbour, the total
- * mass is conserved up to round-off.
+ * The advective flux through a face uses the upwind value, taken in the cell
+ * the water comes from, for instance on the east face when @f$v_x > 0@f$:
+ *
+ * @f[
+ *   A_{i+\frac12,j} = v_x \, C_{i,j} .
+ * @f]
+ *
+ * Boundary conditions:
+ * - dispersion: impermeable walls, the dispersive flux through every boundary
+ *   face is zero;
+ * - advection: water enters through the upstream boundary with the inflow
+ *   concentration and leaves through the downstream boundary carrying the
+ *   concentration of the last cell.
+ *
+ * Since the flux leaving a cell enters its neighbour, the mass only changes
+ * through the upstream and downstream boundaries.
  *
  * The step reads the current field and writes a separate buffer, so every
  * cell update is independent of the others.
  *
- * @note This version handles dispersion only; advection is added in a later
- *       step, and a non-zero velocity is rejected until then.
  */
 class Solver {
 public:
     /**
      * @brief Prepare the solver for a grid and a set of coefficients.
      * @param grid Computational grid.
-     * @param coefficients Transport coefficients (velocity must be zero).
-     * @throws std::invalid_argument if a velocity component is non-zero.
+     * @param coefficients Transport coefficients.
+     * @param inflow_concentration Concentration of the water entering through
+     *        the upstream boundary [kg/m^3], 0 for clean water.
+     * @throws std::invalid_argument if the inflow concentration is negative
+     *         or not finite.
      */
-    Solver(const Grid& grid, const TransportCoefficients& coefficients);
+    Solver(const Grid& grid, const TransportCoefficients& coefficients,
+           double inflow_concentration = 0.0);
 
     /**
      * @brief Advance @p concentration by one time step.
@@ -62,6 +77,7 @@ public:
 private:
     Grid grid_;
     TransportCoefficients coefficients_;
+    double inflow_;
     double max_dt_;
     Field next_;
 };
