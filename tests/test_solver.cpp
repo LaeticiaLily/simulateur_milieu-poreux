@@ -5,11 +5,16 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <utility>
 
 namespace {
 
 // Pure diffusion in the sand of the course: D = 0.7 * 1e-9 m^2/s.
 const porous::TransportCoefficients diffusion{7.0e-10, 7.0e-10, 0.0, 0.0};
+
+// Same sand with water flowing along x at v = 1.5e-7 m/s:
+// D_L = 7e-10 + 5e-3 * 1.5e-7 and D_T = 7e-10 + 5e-4 * 1.5e-7.
+const porous::TransportCoefficients flow{1.45e-9, 7.75e-10, 1.5e-7, 0.0};
 
 TEST(SolverTest, UniformFieldStaysUniform) {
     const porous::Grid grid(10, 8, 0.01, 0.008);
@@ -90,6 +95,19 @@ TEST(SolverTest, RejectsInvalidTimeStep) {
     EXPECT_THROW(solver.step(c, 0.0), std::invalid_argument);
     EXPECT_THROW(solver.step(c, -1.0), std::invalid_argument);
     EXPECT_THROW(solver.step(c, 1.01 * solver.max_stable_time_step()), std::invalid_argument);
+}
+
+TEST(SolverTest, UniformFieldStaysUniformWithFlow) {
+    const porous::Grid grid(10, 8, 0.01, 0.008);
+    // The water entering upstream has the same concentration as the field.
+    porous::Solver solver(grid, flow, 3.0);
+    porous::Field c(grid, 3.0);
+    for (int n = 0; n < 10; ++n) {
+        solver.step(c, solver.max_stable_time_step());
+    }
+    for (double value : c.values()) {
+        EXPECT_NEAR(value, 3.0, 1.0e-12);
+    }
 }
 
 }  // namespace
