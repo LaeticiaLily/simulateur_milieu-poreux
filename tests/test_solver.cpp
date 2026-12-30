@@ -110,4 +110,19 @@ TEST(SolverTest, UniformFieldStaysUniformWithFlow) {
     }
 }
 
+TEST(SolverTest, AdvectionStepMatchesHandCalculation) {
+    // Pure advection, 5 x 3 cells of 1 mm, v = 1e-6 m/s along x.
+    const porous::Grid grid(5, 3, 5.0e-3, 3.0e-3);
+    porous::Solver solver(grid, porous::TransportCoefficients{0.0, 0.0, 1.0e-6, 0.0});
+    porous::Field c(grid);
+    c(1, 1) = 1.0;
+    solver.step(c, 500.0);  // v * dt / dx = 0.5: half the cell moves on
+    for (long j = 0; j < 3; ++j) {
+        for (long i = 0; i < 5; ++i) {
+            const bool on_path = (j == 1) && (i == 1 || i == 2);
+            EXPECT_NEAR(c(i, j), on_path ? 0.5 : 0.0, 1.0e-15) << "cell " << i << ", " << j;
+        }
+    }
+}
+
 }  // namespace
