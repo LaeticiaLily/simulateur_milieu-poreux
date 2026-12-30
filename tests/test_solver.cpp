@@ -149,4 +149,32 @@ TEST(SolverTest, MassIsConservedBeforeThePlumeLeaves) {
     EXPECT_NEAR(solver.mass(c), initial, 1.0e-12 * initial);
 }
 
+TEST(SolverTest, CentreOfMassMovesWithTheFlow) {
+    const porous::Grid grid(60, 20, 0.06, 0.02);
+    porous::Solver solver(grid, flow);
+    porous::Field c = plume(grid);
+    const auto centre = [&grid](const porous::Field& field) {
+        double sum = 0.0;
+        double sum_x = 0.0;
+        double sum_y = 0.0;
+        for (long j = 0; j < field.ny(); ++j) {
+            for (long i = 0; i < field.nx(); ++i) {
+                sum += field(i, j);
+                sum_x += field(i, j) * grid.x(static_cast<std::size_t>(i));
+                sum_y += field(i, j) * grid.y(static_cast<std::size_t>(j));
+            }
+        }
+        return std::pair<double, double>{sum_x / sum, sum_y / sum};
+    };
+    const auto [x0, y0] = centre(c);
+    const double dt = solver.max_stable_time_step();
+    // 15 steps: the solute has not reached the inlet or outlet boundaries.
+    for (int n = 0; n < 15; ++n) {
+        solver.step(c, dt);
+    }
+    const auto [x1, y1] = centre(c);
+    EXPECT_NEAR(x1 - x0, 1.5e-7 * 15.0 * dt, 1.0e-12);  // moves by v * t
+    EXPECT_NEAR(y1, y0, 1.0e-12);                       // no flow along y
+}
+
 }  // namespace
