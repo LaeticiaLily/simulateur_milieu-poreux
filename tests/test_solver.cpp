@@ -177,4 +177,19 @@ TEST(SolverTest, CentreOfMassMovesWithTheFlow) {
     EXPECT_NEAR(y1, y0, 1.0e-12);                       // no flow along y
 }
 
+TEST(SolverTest, FlowKeepsConcentrationWithinBounds) {
+    const porous::Grid grid(30, 30, 0.03, 0.03);
+    porous::Solver solver(grid, flow);
+    porous::Field c(grid);
+    for (long j = 10; j < 20; ++j) {
+        c(5, j) = 2.0;  // a sharp front facing the flow
+    }
+    for (int n = 0; n < 200; ++n) {
+        solver.step(c, solver.max_stable_time_step());
+        const auto [lowest, highest] = std::minmax_element(c.values().begin(), c.values().end());
+        ASSERT_GE(*lowest, 0.0);
+        ASSERT_LE(*highest, 2.0);
+    }
+}
+
 }  // namespace
